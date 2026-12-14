@@ -1,0 +1,9 @@
+# Keep secrets and local build output out of the image.
+**/.env
+.git
+.venv
+.chroma
+**/__pycache__
+data/raw
+**/node_modules
+_to_delete

@@ -2,6 +2,8 @@
 
 Exploratory analysis and a cited question-answering app over public Amazon reviews of three haircare brands (Head & Shoulders, Pantene, and Herbal Essences), drawn from the Amazon Reviews 2023 dataset (Hou et al. 2024, arXiv:2403.03952).
 
+**Site:** https://boosquack.github.io/consumer-review-rag/ (charts, accuracy and saved example answers).
+
 **Live demo:** https://consumer-review-rag.streamlit.app/ (first load after a sleep rebuilds the index and can take several minutes; see [How to run locally](#how-to-run-locally) to run it yourself).
 
 ## Why this project
@@ -12,7 +14,7 @@ Consumer-goods brand teams need to know what shoppers praise and complain about,
 
 <!-- DRAFT for the maintainer to edit: keep only decisions you actually made, in your own words, then delete this comment. -->
 
-An AI coding agent (Claude Code) wrote most of the code under my direction; the agent's configuration is in `.claude/` and `_bmad-output/`. What I decided:
+An AI coding agent wrote most of the code under my direction; the agent's configuration is in `_bmad-output/`. What I decided:
 
 - **Brands and category.** Three haircare brands (Head & Shoulders, Pantene, Herbal Essences) in one category, so brand comparisons are like-for-like. Locked 2026-09-15 in `PLAN.md`, after checking that each brand had enough reviews.
 - **Complaints are filtered by star rating, not sentiment.** My EDA found that VADER scores 32.3% of 1★ reviews as positive, so the RAG app's low/high rating bands use stars.

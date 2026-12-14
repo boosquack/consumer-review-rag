@@ -60,7 +60,7 @@ class StreamlitAppTest(unittest.TestCase):
     def test_loads_and_shows_eda_panel(self):
         at = AppTest.from_file(APP_PATH, default_timeout=30).run()
         self.assertFalse(at.exception)
-        self.assertIn("EDA highlights", "\n".join(h.value for h in at.header))
+        self.assertEqual([t.label for t in at.tabs], ["Ask", "Brand trends"])
 
     def test_answered_query_renders_text_and_sources(self):
         hits = make_hits()

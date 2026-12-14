@@ -86,17 +86,18 @@ def _ensure_index() -> dict:
 def _render_source(number: int, hit: dict, cited_numbers: set[int]) -> None:
     date = (hit["review_date"] or "")[:10] or "undated"
     badge = " ✓ cited" if number in cited_numbers else ""
-    st.markdown(f"**[{number}] {hit['brand']} — {hit['rating']}★ — {date}{badge}**")
-    st.caption(hit["product_name"] or "(no product name)")
-    st.write(hit["review_text"])
-    st.divider()
+    with st.container(border=True):
+        st.markdown(f"**[{number}] {hit['brand']} · {hit['rating']}★**{badge}")
+        st.caption(f"{date} · {hit['product_name'] or '(no product name)'}")
+        st.write(hit["review_text"])
 
 
 def _render_answer(result) -> None:
     if result.status == STATUS_ANSWERED:
-        st.markdown(result.text)
-        if result.uncited:
-            st.caption("Note: this answer cites no review.")
+        with st.container(border=True):
+            st.markdown(result.text)
+            if result.uncited:
+                st.caption("Note: this answer cites no review.")
     elif result.status == STATUS_REFUSED:
         st.info(result.text)
     elif result.status == STATUS_NO_REVIEWS:
@@ -116,8 +117,17 @@ def _render_answer(result) -> None:
                 _render_source(number, hit, cited_numbers)
 
 
+def _show_chart(fig, ax, title: str) -> None:
+    ax.set_ylabel("")  # the title already names the measure
+    ax.set_title(title, loc="left", fontsize=11, fontweight="bold", pad=28)
+    ax.legend(frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(0, 1.0),
+              borderaxespad=0.2, handlelength=1.2, fontsize=9)
+    fig.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+
+
 def _render_eda() -> None:
-    st.header("EDA highlights")
     try:
         clean = eda.load_clean()
         report = eda.load_report()
@@ -125,63 +135,40 @@ def _render_eda() -> None:
         st.error(str(error))
         return
 
-    col1, col2 = st.columns(2)
-    with col1:
-        fig, ax = plt.subplots()
-        eda.plot_rating_distribution(ax, eda.rating_distribution(clean))
-        st.pyplot(fig)
-        plt.close(fig)
-        st.caption(
-            "All three brands skew heavily five-star (about two-thirds of reviews) with a "
-            "roughly 8-9% one-star tail, so star mix alone barely separates the brands."
-        )
-    with col2:
-        fig2, ax2 = plt.subplots()
-        eda.plot_monthly_volume(ax2, eda.monthly_stats(clean))
-        st.pyplot(fig2)
-        plt.close(fig2)
-        date_min = report["date_range"]["min"][:10]
-        date_max = report["date_range"]["max"][:10]
-        st.caption(
-            f"Review volume ({date_min} to {date_max}) is uneven over time, with single-month "
-            "bursts (e.g. Herbal Essences, March 2015) that may reflect a launch or review "
-            "campaign this data cannot confirm."
-        )
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    eda.plot_rating_distribution(ax, eda.rating_distribution(clean))
+    _show_chart(fig, ax, "Share of reviews by star rating (%)")
+    st.caption("About two-thirds are five-star for every brand, so star mix barely separates them.")
 
-
-# --- App ---------------------------------------------------------------------------------
-
-
-def main() -> None:
-    st.set_page_config(page_title="Consumer Review Intelligence", page_icon="\U0001f9f4", layout="wide")
-    st.title("Consumer Review Intelligence for Haircare Brands")
+    fig2, ax2 = plt.subplots(figsize=(7, 3.6))
+    eda.plot_monthly_volume(ax2, eda.monthly_stats(clean))
+    _show_chart(fig2, ax2, "Reviews per month")
+    first_year = report["date_range"]["min"][:4]
+    last_year = report["date_range"]["max"][:4]
     st.caption(
-        "Cited, grounded answers over public Amazon reviews of Head & Shoulders, Pantene, "
-        "and Herbal Essences. Answers use only the retrieved reviews and cite them by number; "
-        "see Limitations in the README before treating any answer as authoritative."
+        f"{first_year} to {last_year}. One-month spikes may reflect launches or review "
+        "campaigns; this data cannot confirm which."
     )
 
-    try:
-        _ensure_index()
-    except Exception as error:
-        # A cold container can fail here in ways build_index() itself never
-        # names (HF model download, chromadb, disk): show it, don't crash.
-        st.error(str(error))
-        st.stop()
 
-    with st.form("query_form"):
+# --- Views ---------------------------------------------------------------------------------
+
+
+def _render_ask() -> None:
+    with st.form("query_form", border=False):
         question = st.text_input(
             "Ask a question about these reviews",
-            placeholder="what do 1-star Pantene reviewers complain about",
+            placeholder="e.g. what do 1-star Pantene reviewers complain about",
         )
-        col1, col2 = st.columns(2)
+        col1, col2, col3 = st.columns([2, 2, 1], vertical_alignment="bottom")
         with col1:
             brand_choice = st.selectbox("Brand", [ALL_BRANDS] + list(config.BRANDS))
         with col2:
             band_choice = st.selectbox(
-                "Rating band", [ALL_BANDS] + list(config.RATING_BANDS), format_func=lambda v: BAND_LABELS.get(v, v)
+                "Rating", [ALL_BANDS] + list(config.RATING_BANDS), format_func=lambda v: BAND_LABELS.get(v, v)
             )
-        submitted = st.form_submit_button("Ask")
+        with col3:
+            submitted = st.form_submit_button("Ask", type="primary", width="stretch")
 
     if submitted:
         if not question.strip():
@@ -198,8 +185,30 @@ def main() -> None:
                 else:
                     _render_answer(result)
 
-    st.divider()
-    _render_eda()
+    st.caption("Answers use only the retrieved reviews and can still over-generalize. Check the sources.")
+
+
+# --- App ---------------------------------------------------------------------------------
+
+
+def main() -> None:
+    st.set_page_config(page_title="Consumer Review Intelligence", page_icon="\U0001f9f4", layout="centered")
+    st.title("Haircare Review Intelligence")
+    st.caption("Cited answers from Amazon reviews of Head & Shoulders, Pantene and Herbal Essences.")
+
+    try:
+        _ensure_index()
+    except Exception as error:
+        # A cold container can fail here in ways build_index() itself never
+        # names (HF model download, chromadb, disk): show it, don't crash.
+        st.error(str(error))
+        st.stop()
+
+    ask_tab, trends_tab = st.tabs(["Ask", "Brand trends"])
+    with ask_tab:
+        _render_ask()
+    with trends_tab:
+        _render_eda()
 
 
 if __name__ == "__main__":

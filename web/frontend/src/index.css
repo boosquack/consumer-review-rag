@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token names follow shadcn, which the EvilCharts components expect. */
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Variable", system-ui, sans-serif;
+  --color-background: #08090a;
+  --color-foreground: #ededef;
+  --color-surface: #0d0e10;
+  --color-muted: #17191c;
+  --color-muted-foreground: #8b9099;
+  --color-border: #212327;
+  --color-primary: #ededef;
+  --color-accent: #6ee7d8;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  button, label { cursor: pointer; }
+  button:disabled { cursor: progress; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+.arrive { animation: arrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

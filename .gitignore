@@ -39,3 +39,7 @@ docs/application-paragraph.md
 
 # Blind grading sheet (local working file)
 eval/grading/
+
+# Web front end
+web/frontend/node_modules/
+_to_delete/

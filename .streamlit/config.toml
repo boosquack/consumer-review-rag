@@ -1,0 +1,8 @@
+[theme]
+base = "light"
+# Neutral accent: the three brand colours stay reserved for the charts.
+primaryColor = "#1f2937"
+baseRadius = "medium"
+
+[client]
+toolbarMode = "minimal"

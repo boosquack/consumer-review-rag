@@ -1,6 +1,6 @@
 {
   "answers_run_at": "2026-09-16T16:12:28+00:00",
-  "grader": "Implementing agent (Claude), not an independent grader. Each saved answer in eval/answers.json was read against the text of the reviews it cites (the chunk the model saw, looked up by review_id). Pass = every claim is stated by the cited reviews, with no invented or overstated claims; a refusal passes when the retrieved reviews indeed do not answer the question.",
+  "grader": "Implementing AI agent, not an independent grader. Each saved answer in eval/answers.json was read against the text of the reviews it cites (the chunk the model saw, looked up by review_id). Pass = every claim is stated by the cited reviews, with no invented or overstated claims; a refusal passes when the retrieved reviews indeed do not answer the question.",
   "graded_at": "2026-09-16",
   "grades": {
     "q01": {"pass": true, "note": "Claims match [1][2][3][5]; the price remark about review 6 is hedged. Thin: 3 of the 6 hits are content-free anger, the model skipped the concrete 'dry and brittle hair' complaint in [4], and it wrote 'Review 6' in prose instead of [6], so that citation was not parsed."},

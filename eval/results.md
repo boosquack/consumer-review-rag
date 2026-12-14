@@ -2,7 +2,7 @@
 
 These are measured results for the current system over an 18-question hand-written gold set, and they include the failures. With only 18 questions and 6 reviews per question, they show how the system behaves on these questions. They say nothing about all reviewers or all questions.
 
-**The faithfulness grades are the implementing agent's judgement (Claude), not an independent grader.** The automated metrics (hit@k, precision@k, citation validity, uncited rate, refusal accuracy, false-refusal rate) are computed by `src/evaluate.py`.
+**The faithfulness grades are the implementing AI agent's judgement, not an independent grader.** The automated metrics (hit@k, precision@k, citation validity, uncited rate, refusal accuracy, false-refusal rate) are computed by `src/evaluate.py`.
 
 ## Setup
 

@@ -1,0 +1,12 @@
+# Runtime for the web app only (the root requirements.txt also covers notebooks).
+fastapi
+uvicorn
+pandas==3.0.5
+numpy==2.4.6
+pyarrow==25.0.1
+scikit-learn==1.9.1
+vaderSentiment==3.3.2
+sentence-transformers==6.0.1
+chromadb==1.5.9
+groq==1.7.0
+python-dotenv==1.2.3
